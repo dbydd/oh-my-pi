@@ -37,6 +37,9 @@ export interface EditorTopBorder {
 	width: number;
 	/** Optional logical revision that changes independently of available width. */
 	revision?: number;
+	/** Optional styled fill for the unused part of a top rule. Receives the
+	 * visible cells left of the right-docked status chip. */
+	ruleFill?: (width: number) => string;
 }
 
 /** Inputs shared by every chrome row. */

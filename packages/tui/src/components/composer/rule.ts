@@ -18,7 +18,8 @@ export function renderTopRule(ctx: ComposerChromeContext): string {
 			chipWidth = visibleWidth(content);
 		}
 		const leftFill = Math.max(0, width - chipWidth - 1);
-		return borderColor(box.horizontal.repeat(leftFill)) + content + borderColor(box.horizontal);
+		const fill = topBorder.ruleFill?.(leftFill) ?? borderColor(box.horizontal.repeat(leftFill));
+		return fill + content + borderColor(box.horizontal);
 	}
 	return borderColor(box.horizontal.repeat(width));
 }

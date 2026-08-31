@@ -2358,14 +2358,38 @@ export class StatusLineComponent implements Component {
 		this.#autocompleteActiveProbe = probe;
 	}
 
-	/** Plain right-group content for the claude composer's top rule. */
-	getStandaloneTopBorder(width: number, previewTitle?: string): { content: string; width: number; revision: number } {
+	/** Right-group chip plus a compact threshold tick in the composer rule. */
+	getStandaloneTopBorder(width: number, previewTitle?: string): {
+		content: string;
+		width: number;
+		revision: number;
+		ruleFill: (fillWidth: number) => string;
+	} {
 		const content = this.#dimWhileFocusProxied(this.#buildStatusLine(width, "plain-right", previewTitle));
 		return {
 			content,
 			width: visibleWidth(content),
 			revision: this.#renderRevision,
+			ruleFill: fillWidth => this.#buildStandaloneRuleFill(fillWidth),
 		};
+	}
+
+	/** Textual rule gauge. `=` shows current context use, `-` shows remaining
+	 * capacity, and the tick marks the automatic-compaction boundary. */
+	#buildStandaloneRuleFill(width: number): string {
+		if (width <= 0) return "";
+		const effectiveSettings = this.#resolveSettings();
+		const ctx = this.#buildSegmentContext(width, effectiveSettings.segmentOptions, false, false, false);
+		const boundaries = ctx.autoCompactEnabled ? this.#compactionBoundaries(ctx.contextWindow) : null;
+		if (!boundaries || ctx.contextPercent === null || ctx.contextPercent === undefined) {
+			return theme.fg("border", "-".repeat(width));
+		}
+		const used = Math.min(width - 1, Math.max(0, Math.round((ctx.contextPercent / 100) * (width - 1))));
+		const tick = Math.min(width - 1, Math.max(0, Math.round((boundaries.thresholdPercent / 100) * (width - 1))));
+		if (used < tick) {
+			return `${theme.fg("accent", "=".repeat(used))}${theme.fg("border", "-".repeat(tick - used))}${theme.fg("accent", "│")}${theme.fg("border", "-".repeat(width - tick - 1))}`;
+		}
+		return `${theme.fg("accent", "=".repeat(tick))}${theme.fg("accent", "│")}${theme.fg("accent", "=".repeat(used - tick))}${theme.fg("border", "-".repeat(width - used - 1))}`;
 	}
 
 	/**
